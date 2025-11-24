@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lector de Cédula Colombiana - En Tiempo Real</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>🪪 Lector de Cédula Colombiana</h1>
+        <p class="subtitle">Lectura en tiempo real con escáner físico</p>
+        
+        <div class="controls">
+            <button id="startBtn" class="btn btn-start">▶️ Iniciar Escáner</button>
+            <button id="stopBtn" class="btn btn-stop" disabled>⏸️ Detener Escáner</button>
+        </div>
+
+        <div id="status" class="status-box">
+            <div class="status-icon">⏳</div>
+            <p id="statusMessage">Presiona "Iniciar Escáner" para comenzar</p>
+        </div>
+
+        <div id="result" class="result" style="display: none;">
+            <h2>📋 Información Extraída</h2>
+            <div class="data-grid">
+                <div class="data-item">
+                    <label>Número de Documento:</label>
+                    <span id="docNumber" class="highlight"></span>
+                </div>
+                <div class="data-item">
+                    <label>Nombres:</label>
+                    <span id="names"></span>
+                </div>
+                <div class="data-item">
+                    <label>Apellidos:</label>
+                    <span id="lastNames"></span>
+                </div>
+                <div class="data-item">
+                    <label>Fecha de Nacimiento:</label>
+                    <span id="birthDate"></span>
+                </div>
+                <div class="data-item">
+                    <label>Género:</label>
+                    <span id="gender"></span>
+                </div>
+                <div class="data-item">
+                    <label>Tipo de Sangre:</label>
+                    <span id="bloodType"></span>
+                </div>
+                <div class="data-item">
+                    <label>Departamento:</label>
+                    <span id="department"></span>
+                </div>
+                <div class="data-item">
+                    <label>Municipio:</label>
+                    <span id="municipality"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
