@@ -12,7 +12,7 @@ body {
 }
 
 .container {
-    max-width: 800px;
+    max-width: 1800px;
     margin: 0 auto;
     background: white;
     border-radius: 20px;
@@ -95,7 +95,7 @@ input[type="file"] {
 
 .result {
     background: #f8f9fa;
-    padding: 30px;
+    padding: 10px;
     border-radius: 15px;
     margin-top: 30px;
 }
@@ -141,6 +141,14 @@ input[type="file"] {
     border: 1px solid #f5c6cb;
     margin-top: 20px;
     text-align: center;
+}
+
+
+.filtros-container {
+    margin-bottom: 20px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
 @media (max-width: 768px) {

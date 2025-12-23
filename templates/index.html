@@ -5,11 +5,82 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lector de Cédula Colombiana - En Tiempo Real</title>
     <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <!-- jQuery (OBLIGATORIO para Bootstrap 3) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <!-- Bootstrap JS -->
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
     <div class="container">
-        <h1>🪪 Lector de Cédula Colombiana</h1>
+        <h1>Censo vigilancia new</h1>
+
+        <div class="filtros-container">
+            <input id="filtroCama" type="text" class="form-control" placeholder="Cama">
+            <input id="filtroNombre" type="text" class="form-control" placeholder="Buscar Paciente">
+            <button type="button" class="btn btn-primary" onclick="buscar()">Buscar</button>
+            <button id="LimpiarFiltros" type="button" class="btn btn-secondary" onclick="limpiarFiltros()">Limpiar Filtros</button>
+        </div>
+        <br><br>
+
+        <div class="table-responsive">
+        <table class="table table-bordered table-hover text-nowrap">
+            <thead>
+                <tr>
+                    <th hidden>Atencion</th>
+                    <th>Visitante 1</th>
+                    <th>Visitante 2</th>
+                    <th hidden>Piso</th>
+                    <th>Cama</th>
+                    <th>Nombre Paciente</th>
+                    <th>Comentario</th>
+                    <th>Admisiones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>                    
+                    <th hidden>Atencion</th>
+                    <td><button type="button" class="btn btn-edit" title="Visitante 1" onclick="AbrirModalV1('123','Juan','456','1')">
+                        <i class="fa fa-user" aria-hidden="true"></i>
+                        </button></td>
+                    <td ><button type="button" class="btn btn-edit" title="Visitante 1" onclick="AbrirModalV1('123','Juan','456','1')">
+                        <i class="fa fa-user" aria-hidden="true"></i>
+                        </button></td>
+                    <th hidden>Piso</th>
+                    <td>cama 1</td>
+                    <td>don julio</td>
+                    <td>Nota de enfermeria</td>
+                    <td>
+                        <button type="button" class="btn btn-edit" title="Editar Admisión" onclick="EditarAdmision('')">
+                            <i class="fas fa-pen"></i>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Modal visitante -->
+<div class="modal fade" id="ModalVisi" role="dialog" >
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" onclick="clearModalFields()">&times;</button>
+                <h4 class="modal-title">Datos Visitante</h4>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="nombre" placeholder="Nombre Completo" class="form-control" style="margin-bottom:10px;">
+                <input type="text" id="identificacion" placeholder="Identificacion" class="form-control" style="margin-bottom:10px;">
+                <input hidden type="text" id="atencion" placeholder="atencion">
+                <input hidden type="text" id="visi" placeholder="visi">
+            </div>
+
+                    <!--Escaneo de cedula amarilla-->
         <p class="subtitle">Lectura en tiempo real con escáner físico</p>
         
         <div class="controls">
@@ -59,6 +130,175 @@
                 </div>
             </div>
         </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal" onclick="clearModalFields()">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="GuardarAcompanante()">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal Admisión (puedes completarlo con los campos que necesitas) -->
+<div class="modal fade" id="ModalAdmision" role="dialog" >
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">Editar Admisión</h4>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="admision_data" class="form-control" placeholder="Escribe la admisión...">
+                <input hidden type="text" id="admision_atencion">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success" onclick="GuardarAdmision()">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<script>
+    function buscar() {
+        const valorCama = $("#filtroCama").val()?.toLowerCase().trim() || '';
+        const valorNombre = $("#filtroNombre").val()?.toLowerCase().trim() || '';
+        $('.table tbody tr').each(function() {
+            const fila = $(this);
+            const inputCama = fila.find('td:eq(4) input').val() || '';
+            const inputNombre = fila.find('td:eq(5) input').val() || '';
+            const cumpleCama = valorCama === '' || inputCama.toLowerCase().includes(valorCama);
+            const cumpleNombre = valorNombre === '' || inputNombre.toLowerCase().includes(valorNombre);
+            cumpleCama && cumpleNombre ? fila.show() : fila.hide();
+        });
+        if ($('.table tbody tr:visible').length === 0) {
+            if ($(".no-results").length === 0) {
+                $('.table tbody').append('<tr class="no-results"><td colspan="7" style="text-align:center;">No se encontraron resultados</td></tr>');
+            }
+        } else {
+            $(".no-results").remove();
+        }
+    }
+    function limpiarFiltros() {
+        $("#filtroCama, #filtroNombre").val('');
+        $(".table tbody tr").show();
+        $(".no-results").remove();
+    }
+    function AbrirModalV1(atencion, nombre, identificacion, visi) {
+        $('#nombre').val(nombre);
+        $('#identificacion').val(identificacion);
+        $('#atencion').val(atencion);
+        $('#visi').val(visi);
+        $('#ModalVisi').modal('show');
+    }
+    // AGREGAR ESTA FUNCIÓN ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
+    function AbrirModalV2(atencion, nombre, identificacion, visi) {
+        $('#nombre').val(nombre);
+        $('#identificacion').val(identificacion);
+        $('#atencion').val(atencion);
+        $('#visi').val(visi);
+        $('#ModalVisi').modal('show');
+    }
+
+    function clearModalFields() {
+        $('#nombre').val('');
+        $('#identificacion').val('');
+        $('#atencion').val('');
+        $('#visi').val('');
+    }
+    function GuardarAcompanante() {
+        var atencion = $('#atencion').val();
+        var nombre = $('#nombre').val();
+        var cedula = $('#identificacion').val();
+        var visi = $('#visi').val();
+        var fechaActual = new Date();
+        var año = fechaActual.getFullYear();
+        var mes = ("0" + (fechaActual.getMonth() + 1)).slice(-2);
+        var dia = ("0" + fechaActual.getDate()).slice(-2);
+        var horas = ("0" + fechaActual.getHours()).slice(-2);
+        var minutos = ("0" + fechaActual.getMinutes()).slice(-2);
+        var segundos = ("0" + fechaActual.getSeconds()).slice(-2);
+        var fechaHoraActual = año + '-' + mes + '-' + dia + ' ' + horas + ':' + minutos + ':' + segundos;
+
+        if (atencion != "") {
+            $.ajax({
+                method: "POST",
+                url: '../../classes/systems/--controlador.CopiaCensoV.php',
+                data: {atencion, nombre, cedula, fechaHoraActual, visi, task: "GuardarVisit"}
+            })
+            .done(function(data) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Guardando',
+                    html: 'Se Guardo Correctamente.',
+                    timer: 1000,
+                    timerProgressBar: true,
+                    didOpen: () => Swal.showLoading(),
+                    willClose: () => {
+                        $('#ModalVisi').modal('hide');
+                        //location.reload(true);
+                    }
+                });
+            })
+            .fail(function() {
+                Swal.fire({icon: 'error', title: 'Oops...', text: 'Algo salió mal!'});
+            });
+        } else {
+            Swal.fire({icon: 'error', title: 'Oops...', text: '¡Campos Vacios!'});
+        }
+    }
+
+    function EditarAdmision(atencion) {
+        $('#admision_atencion').val(atencion);
+        $('#admision_data').val('');
+        $('#ModalAdmision').modal('show');
+    }
+
+    function GuardarAdmision() {
+        var atencion = $('#admision_atencion').val();
+        var comentario = $('#admision_data').val();
+        var fechaActual = new Date();
+        var año = fechaActual.getFullYear();
+        var mes = ("0" + (fechaActual.getMonth() + 1)).slice(-2);
+        var dia = ("0" + fechaActual.getDate()).slice(-2);
+        var horas = ("0" + fechaActual.getHours()).slice(-2);
+        var minutos = ("0" + fechaActual.getMinutes()).slice(-2);
+        var segundos = ("0" + fechaActual.getSeconds()).slice(-2);
+        var fechaHoraActual = año + '-' + mes + '-' + dia + ' ' + horas + ':' + minutos + ':' + segundos;
+
+        if (atencion && comentario) {
+            $.ajax({
+                method: "POST",
+                url: "../../classes/systems/--controlador.CopiaCensoV.php",
+                data: {atencion, comentario, fechaHoraActual, task: "GuardarAdmision"}
+            })
+            .done(function(data) {
+                console.log("RESPUESTA AJAX:", data); // Verás la respuesta en consola
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Guardando admisión',
+                    html: 'La admisión se guardó correctamente.',
+                    timer: 1000,
+                    timerProgressBar: true,
+                    didOpen: () => Swal.showLoading(),
+                    willClose: () => {
+                        $('#ModalAdmision').modal('hide');
+                        // location.reload(true);  // QUITA ESTA LÍNEA TEMPORALMENTE
+                    }
+                });
+            })
+            .fail(function(jqXHR, textStatus, errorThrown) {
+                console.log("ERROR AJAX:", textStatus, errorThrown, jqXHR.responseText); // Verás el error en consola
+                Swal.fire({icon: 'error', title: 'Oops...', text: '¡Error al guardar admisión!'});
+            });
+        } else {
+            Swal.fire({icon: 'error', title: 'Oops...', text: '¡Campos Vacios!'});
+        }
+    }
+</script>
+
+
+
+
     </div>
 
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>

@@ -70,7 +70,7 @@ def barcode_reader_thread():
         serial_port = serial.Serial(serial_port_path, BAUD, timeout=1)
         serial_port.flushInput()
         
-        socketio.emit('scanner_status', {
+        socketio.emit('scanner_status', {              
             'status': 'success',
             'message': '✅ Lector conectado. Esperando escaneo...'
         })
